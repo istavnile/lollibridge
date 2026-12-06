@@ -1,0 +1,38 @@
+services:
+
+  bridge:
+    build: ./bridge
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - bridge-data:/data
+    ports:
+      - "3000:3000"
+    depends_on:
+      - go2rtc
+    labels:
+      # Traefik (Easypanel) — optional, uncomment and adjust
+      # traefik.enable: "true"
+      # traefik.http.routers.lollipop-bridge.rule: "Host(`camera.yourdomain.com`)"
+      # traefik.http.routers.lollipop-bridge.tls: "true"
+      # traefik.http.routers.lollipop-bridge.tls.certresolver: "letsencrypt"
+      # traefik.http.services.lollipop-bridge.loadbalancer.server.port: "3000"
+
+  go2rtc:
+    image: alexxit/go2rtc:latest
+    restart: unless-stopped
+    volumes:
+      - ./go2rtc/go2rtc.yaml:/config/go2rtc.yaml:ro
+    ports:
+      - "1984:1984"   # web UI + API (used by bridge internally)
+      - "8554:8554"   # RTSP re-stream (optional)
+    labels:
+      # Traefik — expose go2rtc publicly so Google can fetch HLS directly
+      # traefik.enable: "true"
+      # traefik.http.routers.lollipop-go2rtc.rule: "Host(`stream.yourdomain.com`)"
+      # traefik.http.routers.lollipop-go2rtc.tls: "true"
+      # traefik.http.routers.lollipop-go2rtc.tls.certresolver: "letsencrypt"
+      # traefik.http.services.lollipop-go2rtc.loadbalancer.server.port: "1984"
+
+volumes:
+  bridge-data:

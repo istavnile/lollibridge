@@ -1,0 +1,9 @@
+node_modules/
+.env
+data/
+*.log
+bridge/dist/
+
+# macOS metadata
+._*
+.DS_Store

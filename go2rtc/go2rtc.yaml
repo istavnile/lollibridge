@@ -1,0 +1,26 @@
+# go2rtc configuration for Lollipop camera bridge
+# Streams are added dynamically by the bridge via the go2rtc REST API.
+# You can also define static streams here as a fallback (useful for testing).
+#
+# Static stream example (replace with your actual values):
+# streams:
+#   lollipop_manual:
+#     - rtsp://homebridge:<password>@<camera-ip>:554/live/<md5-of-camera-id>/ch00_0
+
+streams: {}
+
+api:
+  listen: :1984
+  # Uncomment to restrict API access from bridge only (Docker internal network)
+  # origin: http://bridge:3000
+
+rtsp:
+  listen: :8554
+
+webrtc:
+  listen: :8555/tcp
+  listen: :8555/udp
+
+# Log level: trace|debug|info|warn|error
+log:
+  level: info
