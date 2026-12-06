@@ -151,857 +151,559 @@ adminRouter.get('/', (_req: Request, res: Response) => {
 });
 
 const DASHBOARD_HTML = /* html */`<!DOCTYPE html>
-<html lang="es" data-theme="dark">
+<html lang="es" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lollibridge</title>
   <style>
     /* ── Tokens ── */
-    :root {
-      --radius: 12px;
-      --radius-sm: 8px;
-      --sidebar-w: 220px;
-      --header-h: 56px;
-      --transition: .18s ease;
-    }
-
-    /* ── Dark theme (default) ── */
-    [data-theme="dark"] {
-      --bg:        #0d1117;
-      --bg2:       #161b22;
-      --bg3:       #1f2937;
-      --border:    #30363d;
-      --text:      #e6edf3;
-      --muted:     #8b949e;
-      --accent:    #3b82f6;
-      --accent-h:  #2563eb;
-      --green:     #22c55e;
-      --red:       #ef4444;
-      --yellow:    #f59e0b;
-      --pill-ok-bg:   rgba(34,197,94,.12);
-      --pill-ok-fg:   #22c55e;
-      --pill-err-bg:  rgba(239,68,68,.12);
-      --pill-err-fg:  #ef4444;
-      --pill-warn-bg: rgba(245,158,11,.12);
-      --pill-warn-fg: #f59e0b;
-      --shadow: 0 4px 24px rgba(0,0,0,.4);
-    }
-
-    /* ── Light theme ── */
     [data-theme="light"] {
-      --bg:        #f6f8fa;
-      --bg2:       #ffffff;
-      --bg3:       #f0f2f5;
-      --border:    #d0d7de;
-      --text:      #1f2328;
-      --muted:     #656d76;
-      --accent:    #0969da;
-      --accent-h:  #0550ae;
-      --green:     #1a7f37;
-      --red:       #d1242f;
-      --yellow:    #9a6700;
-      --pill-ok-bg:   rgba(26,127,55,.1);
-      --pill-ok-fg:   #1a7f37;
-      --pill-err-bg:  rgba(209,36,47,.1);
-      --pill-err-fg:  #d1242f;
-      --pill-warn-bg: rgba(154,103,0,.1);
-      --pill-warn-fg: #9a6700;
-      --shadow: 0 2px 12px rgba(0,0,0,.08);
+      --bg:#EEF2FF; --bg2:#FFFFFF; --bg3:#F8FAFF; --border:#E2E8F0;
+      --text:#0F172A; --muted:#64748B; --muted2:#94A3B8;
+      --accent:#2563EB; --accent-bg:#EFF6FF; --accent-h:#1D4ED8;
+      --green:#10B981; --green-bg:#ECFDF5; --green-fg:#065F46;
+      --red:#EF4444; --red-bg:#FEF2F2; --red-fg:#991B1B;
+      --yellow:#F59E0B; --yellow-bg:#FFFBEB; --yellow-fg:#92400E;
+      --shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04);
+      --shadow-h:0 8px 24px rgba(37,99,235,.14);
+      --cam-bg:#1C1F26;
+    }
+    [data-theme="dark"] {
+      --bg:#0F172A; --bg2:#1E293B; --bg3:#334155; --border:#334155;
+      --text:#F1F5F9; --muted:#94A3B8; --muted2:#64748B;
+      --accent:#3B82F6; --accent-bg:rgba(59,130,246,.12); --accent-h:#2563EB;
+      --green:#10B981; --green-bg:rgba(16,185,129,.12); --green-fg:#34D399;
+      --red:#EF4444; --red-bg:rgba(239,68,68,.12); --red-fg:#FCA5A5;
+      --yellow:#F59E0B; --yellow-bg:rgba(245,158,11,.12); --yellow-fg:#FCD34D;
+      --shadow:0 2px 8px rgba(0,0,0,.4);
+      --shadow-h:0 8px 24px rgba(0,0,0,.5);
+      --cam-bg:#0F172A;
     }
 
-    /* ── Reset ── */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .18s,color .18s}
 
-    body {
-      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      transition: background var(--transition), color var(--transition);
-    }
+    /* ── 3-col desktop layout ── */
+    .shell{display:grid;grid-template-columns:170px 1fr 272px;min-height:100vh}
 
-    /* ── Layout ── */
-    .layout {
-      display: flex;
-      min-height: 100vh;
-    }
+    /* ── Left sidebar (desktop) ── */
+    .sidebar{background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+    .brand{padding:20px 16px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+    .brand-icon{font-size:1.5rem}
+    .b-name{font-weight:800;font-size:.88rem;letter-spacing:-.01em}
+    .b-sub{font-size:.63rem;color:var(--muted);margin-top:1px}
+    nav{flex:1;padding:12px 10px}
+    .nav-item{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:9px;font-size:.82rem;color:var(--muted);cursor:pointer;border:none;background:none;width:100%;text-align:left;transition:all .15s;margin-bottom:2px;font-weight:500}
+    .nav-item:hover{background:var(--bg3);color:var(--text)}
+    .nav-item.active{background:var(--accent);color:#fff;font-weight:600}
+    .ni{width:18px;text-align:center;flex-shrink:0}
+    .sidebar-foot{padding:10px 10px 14px;border-top:1px solid var(--border)}
+    .live-row{display:flex;align-items:center;gap:5px;font-size:.68rem;color:var(--muted);padding:4px 11px 7px}
+    .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+    .theme-btn{display:flex;align-items:center;gap:7px;padding:9px 11px;border-radius:9px;font-size:.82rem;color:var(--muted);cursor:pointer;border:none;background:none;width:100%;text-align:left;transition:all .15s;font-weight:500}
+    .theme-btn:hover{background:var(--bg3);color:var(--text)}
 
-    /* ── Sidebar ── */
-    .sidebar {
-      width: var(--sidebar-w);
-      background: var(--bg2);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      position: fixed;
-      top: 0; left: 0; bottom: 0;
-      z-index: 50;
-      transition: transform var(--transition), background var(--transition);
-    }
-    .sidebar.closed { transform: translateX(calc(-1 * var(--sidebar-w))); }
+    /* ── Mobile topbar ── */
+    .mob-bar{display:none;height:52px;background:var(--bg2);border-bottom:1px solid var(--border);align-items:center;padding:0 14px;gap:10px;position:sticky;top:0;z-index:40}
+    .hamburger{background:none;border:none;cursor:pointer;font-size:1.2rem;color:var(--muted);padding:5px 7px;border-radius:7px}
+    .hamburger:hover{background:var(--bg3)}
+    .mob-title{font-weight:700;font-size:.92rem;flex:1}
+    .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:38}
+    .overlay.on{display:block}
 
-    .brand {
-      display: flex; align-items: center; gap: 10px;
-      padding: 18px 16px;
-      border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-    .brand-emoji { font-size: 1.6rem; }
-    .brand-name  { font-size: .95rem; font-weight: 700; line-height: 1.2; }
-    .brand-sub   { font-size: .7rem; color: var(--muted); }
+    /* ── Center ── */
+    .center{min-width:0;display:flex;flex-direction:column}
+    .c-head{padding:22px 22px 0;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .page-title{font-size:1.2rem;font-weight:800;letter-spacing:-.02em}
+    .c-actions{display:flex;align-items:center;gap:8px}
+    .status-bar{display:flex;align-items:center;gap:14px;padding:10px 22px 0;flex-wrap:wrap}
+    .sb{display:flex;align-items:center;gap:5px;font-size:.73rem;color:var(--muted)}
+    .sd{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+    .sd.ok{background:var(--green);animation:pulse 2s infinite}
+    .sd.err{background:var(--red)}
+    .sd.off{background:var(--muted2)}
+    .sb strong{color:var(--text);font-weight:600}
+    .content{padding:16px 22px 24px;flex:1}
+    .tab-panel{display:none}.tab-panel.active{display:block}
 
-    nav { flex: 1; padding: 10px 8px; overflow-y: auto; }
-    .nav-link {
-      display: flex; align-items: center; gap: 10px;
-      padding: 10px 10px;
-      border-radius: var(--radius-sm);
-      color: var(--muted);
-      text-decoration: none;
-      font-size: .88rem;
-      cursor: pointer;
-      border: none; background: none; width: 100%; text-align: left;
-      transition: background var(--transition), color var(--transition);
-      margin-bottom: 1px;
-    }
-    .nav-link:hover  { background: var(--bg3); color: var(--text); }
-    .nav-link.active { background: var(--bg3); color: var(--text); font-weight: 600; }
-    .nav-icon { font-size: 1rem; width: 20px; text-align: center; }
+    /* Section */
+    .sec{margin-bottom:22px}
+    .sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .sec-title{font-size:.92rem;font-weight:700}
+    .sec-tabs{display:flex;gap:2px;background:var(--bg3);border-radius:8px;padding:3px}
+    .sec-tab{padding:5px 11px;border-radius:6px;font-size:.74rem;font-weight:500;color:var(--muted);cursor:pointer;border:none;background:none;transition:all .15s}
+    .sec-tab.on{background:var(--bg2);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 
-    .sidebar-footer {
-      padding: 12px 16px;
-      border-top: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between;
-    }
-    .live-dot {
-      display: inline-flex; align-items: center; gap: 5px;
-      font-size: .72rem; color: var(--muted);
-    }
-    .dot {
-      width: 7px; height: 7px; border-radius: 50%;
-      background: var(--green);
-      animation: pulse 2.4s infinite;
-    }
-    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+    /* Camera grid */
+    .cam-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+    .cam-card{background:var(--bg2);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);cursor:pointer;transition:box-shadow .15s,transform .15s;border:2px solid transparent}
+    .cam-card:hover{box-shadow:var(--shadow-h);transform:translateY(-2px)}
+    .cam-card.sel{border-color:var(--accent)}
+    .cam-thumb{position:relative;background:var(--cam-bg);aspect-ratio:16/9;display:flex;align-items:center;justify-content:center}
+    .cam-badge{position:absolute;top:8px;left:8px;display:flex;align-items:center;gap:4px;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);border-radius:999px;padding:3px 7px;font-size:.67rem;color:#fff;font-weight:600}
+    .rec{width:5px;height:5px;border-radius:50%;background:#EF4444;animation:pulse 1.2s infinite}
+    .dot-off{width:5px;height:5px;border-radius:50%;background:#94A3B8}
+    .cam-enlarge{position:absolute;bottom:7px;right:7px;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);border:none;border-radius:7px;padding:4px 8px;color:#fff;font-size:.67rem;cursor:pointer;transition:background .12s}
+    .cam-enlarge:hover{background:rgba(0,0,0,.65)}
+    .cam-info{padding:11px 13px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+    .cam-name{font-weight:600;font-size:.82rem}
+    .cam-ip{font-size:.67rem;color:var(--muted);font-family:monospace;margin-top:2px}
+    .cpill{font-size:.68rem;padding:2px 7px;border-radius:999px;font-weight:600;white-space:nowrap;flex-shrink:0}
+    .p-ok{background:var(--green-bg);color:var(--green-fg)}
+    .p-err{background:var(--red-bg);color:var(--red-fg)}
+    .p-warn{background:var(--yellow-bg);color:var(--yellow-fg)}
 
-    /* ── Overlay (mobile) ── */
-    .overlay {
-      display: none;
-      position: fixed; inset: 0;
-      background: rgba(0,0,0,.5);
-      z-index: 40;
-    }
-    .overlay.visible { display: block; }
+    /* Featured stream */
+    .featured{background:var(--bg2);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+    .feat-video{background:var(--cam-bg);aspect-ratio:16/9;position:relative;display:flex;align-items:center;justify-content:center}
+    .feat-badge{position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:5px;background:rgba(0,0,0,.5);backdrop-filter:blur(6px);border-radius:999px;padding:4px 10px;font-size:.7rem;color:#fff;font-weight:600}
+    .feat-body{padding:14px 16px}
+    .feat-title{font-size:.88rem;font-weight:700;margin-bottom:11px}
+    .ctrl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .ctrl-btn{display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 6px;border-radius:10px;background:var(--bg3);border:none;cursor:pointer;font-size:.68rem;color:var(--muted);font-weight:500;transition:all .12s}
+    .ctrl-btn:hover{background:var(--border);color:var(--text)}
+    .ctrl-btn.on{background:var(--accent-bg);color:var(--accent)}
+    .ctrl-icon{font-size:1.15rem;line-height:1}
+    .probe-out{padding:8px 10px;border-radius:7px;font-size:.76rem;display:none;margin-top:8px}
+    .probe-out.ok{background:var(--green-bg);color:var(--green-fg);display:block}
+    .probe-out.err{background:var(--red-bg);color:var(--red-fg);display:block}
 
-    /* ── Main ── */
-    .main {
-      flex: 1;
-      margin-left: var(--sidebar-w);
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-    }
+    /* ── Right panel ── */
+    .right-panel{background:var(--bg2);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;position:sticky;top:0;height:100vh}
+    .rp-head{padding:18px 14px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+    .rp-av{width:32px;height:32px;border-radius:50%;background:var(--accent-bg);display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0}
+    .rp-name{font-weight:700;font-size:.84rem}
+    .rp-role{font-size:.67rem;color:var(--muted)}
+    .rp-body{flex:1;padding:12px 12px;display:flex;flex-direction:column;gap:11px;overflow-y:auto}
+    .rc{background:var(--bg3);border-radius:11px;padding:11px 12px;border:1px solid var(--border)}
+    .rc-title{font-size:.74rem;font-weight:700;margin-bottom:9px;display:flex;align-items:center;justify-content:space-between}
+    .rc-action{color:var(--muted);font-weight:400;font-size:.68rem;cursor:pointer;border:none;background:none;padding:0}
+    .rc-action:hover{color:var(--accent)}
+    .sr{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:.78rem}
+    .sr:last-child{border:none;padding-bottom:0}
+    .sn{font-weight:500}
+    .sv{display:flex;align-items:center;gap:4px;font-size:.71rem;font-weight:600}
+    .sv.ok{color:var(--green)}.sv.err{color:var(--red)}.sv.off{color:var(--muted)}
+    .tr{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:.78rem;font-weight:500}
+    .tr:last-child{border:none}
+    .sw{position:relative;width:32px;height:17px;flex-shrink:0}
+    .sw input{opacity:0;width:0;height:0}
+    .sl{position:absolute;inset:0;background:var(--border);border-radius:999px;cursor:pointer;transition:background .18s}
+    .sl::before{content:'';position:absolute;width:11px;height:11px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .18s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+    input:checked+.sl{background:var(--accent)}
+    input:checked+.sl::before{transform:translateX(15px)}
+    .uc{margin-bottom:7px}
+    .ul{font-size:.64rem;color:var(--muted);margin-bottom:3px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+    .ur{display:flex;gap:4px}
+    .ui{flex:1;min-width:0;background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:5px 7px;color:var(--text);font-family:monospace;font-size:.66rem;outline:none;transition:border .15s}
+    .ui:focus{border-color:var(--accent)}
+    .ub{padding:5px 7px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;cursor:pointer;font-size:.66rem;color:var(--muted);white-space:nowrap;transition:all .15s}
+    .ub:hover{border-color:var(--accent);color:var(--accent)}
+    .ub.cp{border-color:var(--green);color:var(--green)}
 
-    /* ── Top bar ── */
-    .topbar {
-      height: var(--header-h);
-      background: var(--bg2);
-      border-bottom: 1px solid var(--border);
-      display: flex; align-items: center;
-      padding: 0 20px;
-      gap: 12px;
-      position: sticky; top: 0; z-index: 30;
-      transition: background var(--transition);
-    }
-    .topbar-title { font-weight: 700; font-size: 1rem; flex: 1; }
-    .topbar-meta  { font-size: .75rem; color: var(--muted); }
+    /* Buttons */
+    .btn{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:9px;font-size:.8rem;font-weight:500;cursor:pointer;border:none;white-space:nowrap;transition:all .15s}
+    .btn-ghost{background:var(--bg3);color:var(--text)}.btn-ghost:hover{background:var(--border)}
+    .btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent-h)}
+    .btn-sm{padding:5px 10px;font-size:.74rem}
 
-    /* Hamburger */
-    .hamburger {
-      display: none;
-      background: none; border: none;
-      cursor: pointer; padding: 6px;
-      border-radius: 6px;
-      color: var(--muted);
-      font-size: 1.3rem;
-      line-height: 1;
-    }
-    .hamburger:hover { background: var(--bg3); color: var(--text); }
+    /* Steps */
+    .steps{border-radius:12px;overflow:hidden;border:1px solid var(--border)}
+    .step{background:var(--bg2);padding:16px 18px;display:flex;gap:12px}
+    .step+.step{border-top:1px solid var(--border)}
+    .step-n{width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800;flex-shrink:0;margin-top:1px}
+    .step-n.done{background:var(--green)}
+    .step-t{font-weight:600;margin-bottom:4px;font-size:.84rem}
+    .step-d{font-size:.79rem;color:var(--muted);line-height:1.6}
+    .step-d code{background:var(--bg3);padding:1px 4px;border-radius:4px;font-size:.75rem}
+    .cr{display:flex;gap:6px;margin-top:8px}
+    .ci{flex:1;min-width:0;background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:7px 10px;color:var(--text);font-family:monospace;font-size:.74rem;outline:none;transition:border .15s}
+    .ci:focus{border-color:var(--accent)}
+    .cb{padding:7px 10px;border-radius:7px;background:var(--bg3);border:1px solid var(--border);color:var(--muted);cursor:pointer;font-size:.74rem;white-space:nowrap;transition:all .15s;min-width:60px}
+    .cb:hover{border-color:var(--accent);color:var(--text)}
+    .cb.cp{border-color:var(--green);color:var(--green)}
+    .dlabel{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-bottom:3px}
 
-    /* Theme toggle */
-    .theme-toggle {
-      background: var(--bg3);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 5px 12px;
-      cursor: pointer;
-      font-size: .78rem;
-      color: var(--muted);
-      display: flex; align-items: center; gap: 5px;
-      transition: all var(--transition);
-      white-space: nowrap;
-    }
-    .theme-toggle:hover { color: var(--text); border-color: var(--accent); }
+    /* Stream card */
+    .stream-card{background:var(--bg2);border-radius:12px;padding:13px 15px;box-shadow:var(--shadow)}
 
-    /* ── Content ── */
-    .content { padding: 24px; flex: 1; }
+    /* Mobile bottom nav */
+    .bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);padding:6px 8px calc(8px + env(safe-area-inset-bottom));z-index:50;grid-template-columns:repeat(4,1fr)}
+    .bnav-btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 4px;border-radius:8px;font-size:.59rem;color:var(--muted);cursor:pointer;border:none;background:none;transition:all .15s;font-weight:500}
+    .bnav-btn:hover{background:var(--bg3);color:var(--text)}
+    .bnav-btn.active{color:var(--accent);font-weight:700}
+    .bnav-icon{font-size:1.15rem;line-height:1}
 
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
+    /* Details drawer */
+    .details-card{background:var(--bg2);border-radius:14px;padding:16px;box-shadow:var(--shadow);margin-top:14px}
 
-    /* ── Cards row ── */
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      margin-bottom: 28px;
+    /* Responsive */
+    @media(max-width:1100px){.shell{grid-template-columns:170px 1fr}.right-panel{display:none}}
+    @media(max-width:720px){
+      .shell{grid-template-columns:1fr}
+      .mob-bar{display:flex}
+      .sidebar{position:fixed;top:0;left:0;bottom:0;width:200px;z-index:39;transform:translateX(-100%);transition:transform .18s}
+      .sidebar.open{transform:translateX(0)}
+      .bottom-nav{display:grid}
+      .c-head{padding:14px 16px 0}
+      .status-bar{padding:8px 16px 0}
+      .content{padding:12px 16px 90px}
+      .cam-grid{grid-template-columns:1fr 1fr;gap:10px}
     }
-    .stat-card {
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      transition: background var(--transition);
-    }
-    .stat-label { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 8px; }
-    .stat-value { font-size: 1.6rem; font-weight: 800; line-height: 1; }
-    .stat-sub   { font-size: .78rem; color: var(--muted); margin-top: 5px; }
-
-    /* ── Pills ── */
-    .pill {
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 3px 9px; border-radius: 999px;
-      font-size: .75rem; font-weight: 600; white-space: nowrap;
-    }
-    .pill-ok   { background: var(--pill-ok-bg);   color: var(--pill-ok-fg); }
-    .pill-err  { background: var(--pill-err-bg);  color: var(--pill-err-fg); }
-    .pill-warn { background: var(--pill-warn-bg); color: var(--pill-warn-fg); }
-
-    /* ── Section ── */
-    .section-label {
-      font-size: .72rem; font-weight: 700;
-      color: var(--muted); text-transform: uppercase; letter-spacing: .08em;
-      margin-bottom: 14px;
-    }
-    .section { margin-bottom: 28px; }
-
-    /* ── Camera grid ── */
-    .cam-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 14px;
-    }
-    .cam-card {
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      transition: border-color var(--transition), box-shadow var(--transition);
-    }
-    .cam-card:hover { border-color: var(--accent); box-shadow: var(--shadow); }
-    .cam-head {
-      padding: 14px 16px;
-      display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
-    }
-    .cam-name { font-weight: 600; font-size: .9rem; }
-    .cam-ip   { font-size: .75rem; color: var(--muted); margin-top: 2px; font-family: monospace; }
-    .cam-thumb {
-      position: relative; background: #000;
-      aspect-ratio: 16/9;
-      display: flex; align-items: center; justify-content: center;
-      overflow: hidden;
-    }
-    .cam-thumb-label { color: #555; font-size: .78rem; }
-    .play-btn {
-      position: absolute;
-      width: 46px; height: 46px; border-radius: 50%;
-      background: rgba(255,255,255,.12);
-      border: 2px solid rgba(255,255,255,.35);
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer;
-      transition: transform .15s, background .15s;
-      backdrop-filter: blur(6px);
-    }
-    .play-btn:hover { transform: scale(1.08); background: rgba(255,255,255,.22); }
-    .play-btn svg { margin-left: 2px; }
-    .cam-foot {
-      padding: 10px 14px;
-      border-top: 1px solid var(--border);
-      display: flex; align-items: center; gap: 7px;
-    }
-    .spacer { flex: 1; }
-    /* Details panel inside camera card */
-    .cam-details {
-      border-top: 1px solid var(--border);
-      padding: 12px 14px;
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-      background: var(--bg3);
-    }
-    .cam-details.open { display: flex; }
-    .detail-label { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 3px; }
-    .probe-result {
-      padding: 8px 10px;
-      border-radius: 6px;
-      font-size: .8rem;
-      display: none;
-    }
-    .probe-result.ok  { background: var(--pill-ok-bg);  color: var(--pill-ok-fg);  display: block; }
-    .probe-result.err { background: var(--pill-err-bg); color: var(--pill-err-fg); display: block; }
-
-    /* ── Buttons ── */
-    .btn {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 7px 13px; border-radius: var(--radius-sm);
-      font-size: .82rem; font-weight: 500;
-      cursor: pointer; border: none; text-decoration: none;
-      transition: all var(--transition); white-space: nowrap;
-      min-height: 34px;
-    }
-    .btn-ghost   { background: var(--bg3); color: var(--text); }
-    .btn-ghost:hover { background: var(--border); }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover { background: var(--accent-h); }
-    .btn-sm { padding: 5px 10px; font-size: .78rem; min-height: 30px; }
-
-    /* ── Steps / Setup ── */
-    .steps { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
-    .step {
-      background: var(--bg2);
-      padding: 20px 22px;
-      display: flex; gap: 14px;
-    }
-    .step + .step { border-top: 1px solid var(--border); }
-    .step-num {
-      width: 28px; height: 28px; border-radius: 50%;
-      background: var(--accent); color: #fff;
-      display: flex; align-items: center; justify-content: center;
-      font-size: .78rem; font-weight: 800; flex-shrink: 0; margin-top: 2px;
-    }
-    .step-num.done { background: var(--green); }
-    .step-title { font-weight: 600; margin-bottom: 6px; font-size: .92rem; }
-    .step-body  { font-size: .85rem; color: var(--muted); line-height: 1.65; }
-    .step-body a { color: var(--accent); }
-    .step-body code { background: var(--bg3); padding: 1px 5px; border-radius: 4px; font-size: .82rem; }
-
-    /* ── Copy row ── */
-    .copy-row { display: flex; gap: 7px; margin-top: 10px; }
-    .copy-input {
-      flex: 1; min-width: 0;
-      background: var(--bg3);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 8px 11px;
-      color: var(--text);
-      font-family: 'SF Mono', 'Fira Code', monospace;
-      font-size: .78rem;
-      outline: none;
-      transition: border-color var(--transition);
-    }
-    .copy-input:focus { border-color: var(--accent); }
-    .copy-btn {
-      padding: 8px 12px; border-radius: var(--radius-sm);
-      background: var(--bg3); border: 1px solid var(--border);
-      color: var(--muted); cursor: pointer; font-size: .78rem;
-      white-space: nowrap; transition: all var(--transition);
-      min-width: 72px; min-height: 36px;
-    }
-    .copy-btn:hover   { border-color: var(--accent); color: var(--text); }
-    .copy-btn.copied  { border-color: var(--green); color: var(--green); }
-
-    /* ── Modal ── */
-    .modal {
-      display: none; position: fixed; inset: 0;
-      background: rgba(0,0,0,.65);
-      z-index: 100;
-      align-items: center; justify-content: center;
-      padding: 16px;
-    }
-    .modal.open { display: flex; }
-    .modal-box {
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      width: 100%; max-width: 740px;
-      overflow: hidden;
-      animation: slideUp .2s ease;
-    }
-    @keyframes slideUp { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
-    .modal-head {
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between;
-    }
-    .modal-title { font-weight: 700; font-size: .95rem; }
-    .modal-close {
-      background: none; border: none;
-      color: var(--muted); cursor: pointer;
-      font-size: 1.3rem; line-height: 1; padding: 2px 6px;
-      border-radius: 6px;
-    }
-    .modal-close:hover { background: var(--bg3); color: var(--text); }
-    .modal-body { padding: 18px; }
-    .modal-video {
-      width: 100%; background: #000;
-      border-radius: var(--radius-sm);
-      aspect-ratio: 16/9; display: block;
-    }
-    .modal-label { font-size: .72rem; color: var(--muted); margin: 12px 0 4px; }
-
-    /* ── Streams table ── */
-    .stream-item {
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-    }
-    .stream-name { font-weight: 600; margin-bottom: 10px; font-size: .9rem; }
-
-    /* ── Empty state ── */
-    .empty {
-      padding: 48px 24px;
-      text-align: center;
-      color: var(--muted);
-      font-size: .9rem;
-      background: var(--bg2);
-      border: 1px dashed var(--border);
-      border-radius: var(--radius);
-    }
-    .empty-icon { font-size: 2.5rem; margin-bottom: 12px; }
-
-    /* ── Responsive: mobile ── */
-    @media (max-width: 700px) {
-      .hamburger  { display: flex; }
-      .main       { margin-left: 0; }
-      .topbar     { padding: 0 14px; }
-      .content    { padding: 16px; }
-      .cards      { grid-template-columns: 1fr; gap: 10px; margin-bottom: 20px; }
-      .cam-grid   { grid-template-columns: 1fr; }
-      .copy-row   { flex-wrap: wrap; }
-      .copy-input { min-width: 100%; }
-      .copy-btn   { flex: 1; }
-      .topbar-meta { display: none; }
-    }
-    @media (min-width: 701px) and (max-width: 960px) {
-      .cards { grid-template-columns: repeat(2, 1fr); }
-    }
+    @media(max-width:420px){.cam-grid{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
 
 <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
 
-<div class="layout">
-  <!-- ── Sidebar ── -->
+<!-- Mobile topbar -->
+<header class="mob-bar">
+  <button class="hamburger" onclick="toggleSidebar()">☰</button>
+  <span class="mob-title" id="mob-title">Dashboard</span>
+  <button onclick="toggleTheme()" style="background:none;border:none;cursor:pointer;font-size:1.05rem;padding:5px 8px;border-radius:7px;color:var(--muted)" id="mob-theme-btn">🌙</button>
+</header>
+
+<div class="shell">
+
+  <!-- ── Left sidebar ── -->
   <aside class="sidebar" id="sidebar">
     <div class="brand">
-      <span class="brand-emoji">🍭</span>
+      <span class="brand-icon">🍭</span>
       <div>
-        <div class="brand-name">Lollibridge</div>
-        <div class="brand-sub">Google Home Connector</div>
+        <div class="b-name">Lollibridge</div>
+        <div class="b-sub">Google Home Connector</div>
       </div>
     </div>
     <nav>
-      <button class="nav-link active" onclick="showTab('dashboard')">
-        <span class="nav-icon">📊</span> Dashboard
-      </button>
-      <button class="nav-link" onclick="showTab('cameras')">
-        <span class="nav-icon">📷</span> Cámaras
-      </button>
-      <button class="nav-link" onclick="showTab('setup')">
-        <span class="nav-icon">🏠</span> Google Home Setup
-      </button>
-      <button class="nav-link" onclick="showTab('streams')">
-        <span class="nav-icon">📡</span> Streams
-      </button>
+      <button class="nav-item active" id="nav-dashboard" onclick="showTab('dashboard')"><span class="ni">📊</span>Dashboard</button>
+      <button class="nav-item" id="nav-cameras" onclick="showTab('cameras')"><span class="ni">📷</span>Cámaras</button>
+      <button class="nav-item" id="nav-setup" onclick="showTab('setup')"><span class="ni">🏠</span>Google Home</button>
+      <button class="nav-item" id="nav-streams" onclick="showTab('streams')"><span class="ni">📡</span>Streams</button>
     </nav>
-    <div class="sidebar-footer">
-      <span class="live-dot"><span class="dot"></span>Auto-refresh 10s</span>
+    <div class="sidebar-foot">
+      <div class="live-row"><span class="dot"></span>Auto-refresh 10s</div>
+      <button class="theme-btn" onclick="toggleTheme()"><span id="theme-icon">🌙</span><span id="theme-label">Modo oscuro</span></button>
     </div>
   </aside>
 
-  <!-- ── Main ── -->
-  <div class="main">
-    <header class="topbar">
-      <button class="hamburger" onclick="toggleSidebar()" aria-label="Menú">☰</button>
-      <div class="topbar-title" id="topbar-title">Dashboard</div>
-      <div class="topbar-meta" id="topbar-meta">Cargando…</div>
-      <button class="theme-toggle" onclick="toggleTheme()" id="theme-btn">
-        <span id="theme-icon">🌙</span>
-        <span id="theme-label">Light</span>
-      </button>
-    </header>
+  <!-- ── Center ── -->
+  <div class="center">
+    <div class="c-head">
+      <div class="page-title" id="page-title">Dashboard Control</div>
+      <div class="c-actions">
+        <button class="btn btn-primary btn-sm" id="discover-btn" onclick="discoverCameras()">🔍 Redescubrir</button>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <div class="sb"><span class="sd ok"></span><strong>Bridge</strong>&nbsp;Online</div>
+      <div class="sb"><span class="sd ok" id="sb-g2-dot"></span><strong>go2rtc</strong>&nbsp;<span id="sb-g2">verificando</span></div>
+      <div class="sb"><span class="sd ok" id="sb-cam-dot"></span><span id="sb-cams">— cámaras</span></div>
+      <div class="sb" style="margin-left:auto;font-size:.68rem" id="sb-time">Cargando…</div>
+    </div>
 
     <div class="content">
 
-      <!-- ── Dashboard tab ── -->
+      <!-- ── Dashboard ── -->
       <div id="tab-dashboard" class="tab-panel active">
-
-        <!-- Status cards -->
-        <div class="cards">
-          <div class="stat-card">
-            <div class="stat-label">Bridge</div>
-            <div class="stat-value">
-              <span class="pill pill-ok">✓ Online</span>
+        <div class="sec">
+          <div class="sec-head">
+            <div class="sec-title">Lista de Cámaras</div>
+            <div class="sec-tabs">
+              <button class="sec-tab on" onclick="filterCams('all',this)">Todas</button>
+              <button class="sec-tab" onclick="filterCams('online',this)">Online</button>
+              <button class="sec-tab" onclick="filterCams('offline',this)">Offline</button>
             </div>
-            <div class="stat-sub" id="bridge-url">—</div>
           </div>
-          <div class="stat-card">
-            <div class="stat-label">go2rtc</div>
-            <div class="stat-value" id="go2rtc-status-wrap">
-              <span class="pill pill-warn">Verificando…</span>
-            </div>
-            <div class="stat-sub" id="go2rtc-sub">—</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Cámaras</div>
-            <div class="stat-value" id="cam-count">—</div>
-            <div class="stat-sub" id="cam-sub">—</div>
-          </div>
+          <div class="cam-grid" id="cam-grid"></div>
         </div>
 
-        <!-- Camera overview -->
-        <div class="section">
-          <div class="section-label" style="display:flex;align-items:center;justify-content:space-between">
-            <span>Cámaras vinculadas</span>
-            <button class="btn btn-ghost btn-sm" id="discover-btn" onclick="discoverCameras()">🔍 Redescubrir</button>
-          </div>
-          <div class="cam-grid" id="cam-grid-overview"></div>
-        </div>
-
-        <!-- Quick URLs -->
-        <div class="section">
-          <div class="section-label">URLs para Google Home</div>
-          <div class="steps">
-            <div class="step">
-              <div class="step-content" style="flex:1">
-                <div class="step-title">Webhook URL (fulfillment)</div>
-                <div class="copy-row">
-                  <input class="copy-input" id="q-webhook" readonly placeholder="Configure BRIDGE_PUBLIC_URL en .env">
-                  <button class="copy-btn" onclick="copyVal('q-webhook',this)">Copiar</button>
-                </div>
+        <div class="sec">
+          <div class="sec-head"><div class="sec-title">Stream en Vivo</div></div>
+          <div class="featured">
+            <div class="feat-video" id="feat-video">
+              <div style="color:#475569;font-size:.8rem;text-align:center">
+                <div style="font-size:2rem;margin-bottom:6px">📷</div>
+                Seleccioná una cámara arriba
               </div>
             </div>
-            <div class="step">
-              <div class="step-content" style="flex:1">
-                <div class="step-title">Authorization URL</div>
-                <div class="copy-row">
-                  <input class="copy-input" id="q-auth" readonly placeholder="—">
-                  <button class="copy-btn" onclick="copyVal('q-auth',this)">Copiar</button>
-                </div>
+            <div class="feat-body">
+              <div class="feat-title" id="feat-title">Seleccioná una cámara para ver el stream</div>
+              <div class="ctrl-grid">
+                <button class="ctrl-btn" onclick="this.classList.toggle('on')"><span class="ctrl-icon">🔊</span>Sonido</button>
+                <button class="ctrl-btn" id="probe-feat-btn" onclick="probeFeat()"><span class="ctrl-icon">🔌</span>Probar RTSP</button>
+                <button class="ctrl-btn" onclick="copyFeatHls()"><span class="ctrl-icon">📋</span>Copiar URL</button>
+                <button class="ctrl-btn" onclick="this.classList.toggle('on')"><span class="ctrl-icon">👁</span>Detección</button>
+                <button class="ctrl-btn" onclick="this.classList.toggle('on')"><span class="ctrl-icon">📷</span>360°</button>
+                <button class="ctrl-btn" onclick="this.classList.toggle('on')"><span class="ctrl-icon">🌙</span>Infrarrojo</button>
               </div>
-            </div>
-            <div class="step">
-              <div class="step-content" style="flex:1">
-                <div class="step-title">Token URL</div>
-                <div class="copy-row">
-                  <input class="copy-input" id="q-token" readonly placeholder="—">
-                  <button class="copy-btn" onclick="copyVal('q-token',this)">Copiar</button>
-                </div>
-              </div>
+              <div id="feat-probe-out"></div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- ── Cameras tab ── -->
+      <!-- ── Cámaras ── -->
       <div id="tab-cameras" class="tab-panel">
-        <div class="cam-grid" id="cam-grid-full"></div>
+        <div class="sec">
+          <div class="sec-head"><div class="sec-title">Todas las cámaras</div></div>
+          <div class="cam-grid" id="cam-grid-2"></div>
+        </div>
+        <div id="cam-details-wrap"></div>
       </div>
 
-      <!-- ── Setup tab ── -->
+      <!-- ── Setup ── -->
       <div id="tab-setup" class="tab-panel">
-        <div class="section">
-          <div class="section-label">Pasos de configuración</div>
+        <div class="sec">
+          <div class="sec-head"><div class="sec-title">Configuración Google Home</div></div>
           <div class="steps">
-
             <div class="step">
-              <div class="step-num">1</div>
+              <div class="step-n">1</div>
               <div>
-                <div class="step-title">Crear proyecto en Google Home Developer Console</div>
-                <div class="step-body">
-                  Andá a <a href="https://console.home.google.com" target="_blank">console.home.google.com</a> →
-                  <strong>Add project</strong> → elegí <strong>Smart Home</strong> como tipo de acción.<br><br>
-                  En <em>Develop → Actions</em>, configurá el <strong>Fulfillment URL</strong>:
-                </div>
-                <div class="copy-row">
-                  <input class="copy-input" id="s-webhook" readonly placeholder="Configure BRIDGE_PUBLIC_URL">
-                  <button class="copy-btn" onclick="copyVal('s-webhook',this)">Copiar</button>
-                </div>
+                <div class="step-t">Crear proyecto en Google Home Developer Console</div>
+                <div class="step-d">Andá a <a href="https://console.home.google.com" target="_blank" style="color:var(--accent)">console.home.google.com</a> → <strong>Add project</strong> → <strong>Smart Home</strong>.<br>En <em>Develop → Actions</em>, configurá el <strong>Fulfillment URL</strong>:</div>
+                <div class="cr"><input class="ci" id="s-webhook" readonly placeholder="Configure BRIDGE_PUBLIC_URL en .env"><button class="cb" onclick="copyInput('s-webhook',this)">Copiar</button></div>
               </div>
             </div>
-
             <div class="step">
-              <div class="step-num">2</div>
-              <div>
-                <div class="step-title">Configurar Account Linking (OAuth 2.0)</div>
-                <div class="step-body">
-                  En <em>Develop → Account linking</em> → <strong>OAuth</strong> →
-                  <strong>Authorization code</strong>.<br><br>
-                  Usá el <code>GOOGLE_CLIENT_ID</code> y <code>GOOGLE_CLIENT_SECRET</code> de tu <code>.env</code>
-                  como Client ID y Client Secret, y estas URLs:
-                </div>
-                <div style="display:flex;flex-direction:column;gap:9px;margin-top:10px">
+              <div class="step-n">2</div>
+              <div style="flex:1">
+                <div class="step-t">Account Linking — OAuth 2.0</div>
+                <div class="step-d">En <em>Develop → Account linking</em> → <strong>OAuth</strong> → <strong>Authorization Code</strong>. Usá el <code>GOOGLE_CLIENT_ID</code> y <code>GOOGLE_CLIENT_SECRET</code> de tu <code>.env</code>:</div>
+                <div style="display:flex;flex-direction:column;gap:7px;margin-top:8px">
                   <div>
-                    <div style="font-size:.72rem;color:var(--muted);margin-bottom:4px">Authorization URL</div>
-                    <div class="copy-row">
-                      <input class="copy-input" id="s-auth" readonly placeholder="—">
-                      <button class="copy-btn" onclick="copyVal('s-auth',this)">Copiar</button>
-                    </div>
+                    <div class="dlabel">Authorization URL</div>
+                    <div class="cr"><input class="ci" id="s-auth" readonly placeholder="—"><button class="cb" onclick="copyInput('s-auth',this)">Copiar</button></div>
                   </div>
                   <div>
-                    <div style="font-size:.72rem;color:var(--muted);margin-bottom:4px">Token Exchange URL</div>
-                    <div class="copy-row">
-                      <input class="copy-input" id="s-token" readonly placeholder="—">
-                      <button class="copy-btn" onclick="copyVal('s-token',this)">Copiar</button>
-                    </div>
+                    <div class="dlabel">Token URL</div>
+                    <div class="cr"><input class="ci" id="s-token" readonly placeholder="—"><button class="cb" onclick="copyInput('s-token',this)">Copiar</button></div>
                   </div>
                 </div>
               </div>
             </div>
-
             <div class="step">
-              <div class="step-num">3</div>
+              <div class="step-n">3</div>
               <div>
-                <div class="step-title">Port forwarding del router (necesario en VPS)</div>
-                <div class="step-body">
-                  En tu router de casa, creá una regla de <strong>port forwarding</strong>:<br>
-                  <code>TCP externo 554 → IP interna de la cámara : 554</code><br><br>
-                  Luego configurá en <code>.env</code>:<br>
-                  <code>CAMERA_PUBLIC_HOST=tu-ip-publica-o-ddns</code><br>
-                  <code>CAMERA_RTSP_PORT=554</code><br><br>
-                  Alternativa más segura: VPN WireGuard entre tu router y el VPS.
-                </div>
+                <div class="step-t">Port forwarding del router</div>
+                <div class="step-d">Creá una regla en tu router:<br><code>TCP externo 554 → IP de la cámara : 554</code><br>Luego en <code>.env</code>: <code>CAMERA_PUBLIC_HOST=tu-ip-publica-o-ddns</code></div>
               </div>
             </div>
-
             <div class="step">
-              <div class="step-num">4</div>
+              <div class="step-n">4</div>
               <div>
-                <div class="step-title">Vincular cuenta desde la app Google Home</div>
-                <div class="step-body">
-                  En Google Home app: <strong>+</strong> → <em>Configurar dispositivo</em> →
-                  <em>Compatible con Google</em> → buscá tu proyecto por nombre.<br><br>
-                  Iniciá sesión con tus credenciales de Lollipop. Las cámaras aparecerán automáticamente.
-                </div>
+                <div class="step-t">Vincular en Google Home app</div>
+                <div class="step-d">Google Home → <strong>+</strong> → Configurar dispositivo → Compatible con Google → buscá tu proyecto → iniciá sesión con tus credenciales Lollipop.</div>
               </div>
             </div>
-
             <div class="step">
-              <div class="step-num done">✓</div>
+              <div class="step-n done">✓</div>
               <div>
-                <div class="step-title">¡Listo! Podés ver la cámara desde Google Home</div>
-                <div class="step-body">
-                  Decile a Google: <em>"Ok Google, mostrame la cámara Lollipop"</em><br>
-                  o tocá la cámara en la app para ver el stream en vivo.
-                </div>
+                <div class="step-t">¡Listo!</div>
+                <div class="step-d"><em>"Ok Google, mostrame la cámara Lollipop"</em></div>
               </div>
             </div>
-
           </div>
         </div>
       </div>
 
-      <!-- ── Streams tab ── -->
+      <!-- ── Streams ── -->
       <div id="tab-streams" class="tab-panel">
-        <div class="section">
-          <div class="section-label">URLs de stream HLS</div>
-          <div id="stream-list" style="display:flex;flex-direction:column;gap:12px"></div>
+        <div class="sec">
+          <div class="sec-head"><div class="sec-title">URLs HLS</div></div>
+          <div id="stream-list" style="display:flex;flex-direction:column;gap:10px"></div>
         </div>
       </div>
 
     </div><!-- /content -->
-  </div><!-- /main -->
-</div><!-- /layout -->
+  </div><!-- /center -->
 
-<!-- ── Video modal ── -->
-<div class="modal" id="video-modal">
-  <div class="modal-box">
-    <div class="modal-head">
-      <span class="modal-title" id="modal-title">Stream</span>
-      <button class="modal-close" onclick="closeModal()">✕</button>
-    </div>
-    <div class="modal-body">
-      <video id="modal-video" class="modal-video" controls autoplay muted playsinline></video>
-      <div class="modal-label">URL del stream</div>
-      <div class="copy-row">
-        <input class="copy-input" id="modal-url" readonly>
-        <button class="copy-btn" onclick="copyVal('modal-url',this)">Copiar</button>
+  <!-- ── Right panel ── -->
+  <aside class="right-panel">
+    <div class="rp-head">
+      <div class="rp-av">🍭</div>
+      <div>
+        <div class="rp-name">Lollibridge</div>
+        <div class="rp-role">Panel de control</div>
       </div>
     </div>
-  </div>
-</div>
+    <div class="rp-body">
+
+      <div class="rc">
+        <div class="rc-title">Sistema <button class="rc-action" onclick="fetchStatus()">↻ Actualizar</button></div>
+        <div class="sr"><span class="sn">Bridge</span><span class="sv ok">● Online</span></div>
+        <div class="sr"><span class="sn">go2rtc</span><span class="sv ok" id="rp-g2">● Verificando</span></div>
+        <div class="sr"><span class="sn">Streams</span><span class="sv off" id="rp-streams">—</span></div>
+        <div class="sr"><span class="sn">Cámaras online</span><span class="sv off" id="rp-cams-cnt">—</span></div>
+      </div>
+
+      <div class="rc">
+        <div class="rc-title">Dispositivos</div>
+        <div id="rp-cam-list"></div>
+      </div>
+
+      <div class="rc">
+        <div class="rc-title">Controles rápidos</div>
+        <div class="tr">Motion Detection<label class="sw"><input type="checkbox" checked><span class="sl"></span></label></div>
+        <div class="tr">Kids Monitor<label class="sw"><input type="checkbox" checked><span class="sl"></span></label></div>
+        <div class="tr">Night Mode<label class="sw"><input type="checkbox"><span class="sl"></span></label></div>
+        <div class="tr">Notificaciones<label class="sw"><input type="checkbox" checked><span class="sl"></span></label></div>
+      </div>
+
+      <div class="rc">
+        <div class="rc-title">Google Home URLs</div>
+        <div class="uc"><div class="ul">Webhook</div><div class="ur"><input class="ui" id="rp-webhook" readonly placeholder="—"><button class="ub" onclick="copyInput('rp-webhook',this)">Copiar</button></div></div>
+        <div class="uc"><div class="ul">Auth URL</div><div class="ur"><input class="ui" id="rp-auth" readonly placeholder="—"><button class="ub" onclick="copyInput('rp-auth',this)">Copiar</button></div></div>
+        <div class="uc"><div class="ul">Token URL</div><div class="ur"><input class="ui" id="rp-token" readonly placeholder="—"><button class="ub" onclick="copyInput('rp-token',this)">Copiar</button></div></div>
+      </div>
+
+    </div>
+  </aside>
+
+</div><!-- /shell -->
+
+<!-- Mobile bottom nav -->
+<nav class="bottom-nav">
+  <button class="bnav-btn active" id="bnav-dashboard" onclick="showTab('dashboard')"><span class="bnav-icon">📊</span>Dashboard</button>
+  <button class="bnav-btn" id="bnav-cameras" onclick="showTab('cameras')"><span class="bnav-icon">📷</span>Cámaras</button>
+  <button class="bnav-btn" id="bnav-setup" onclick="showTab('setup')"><span class="bnav-icon">🏠</span>Setup</button>
+  <button class="bnav-btn" id="bnav-streams" onclick="showTab('streams')"><span class="bnav-icon">📡</span>Streams</button>
+</nav>
 
 <script>
 // ── HLS.js ────────────────────────────────────────────────────────────────────
-const s = document.createElement('script');
-s.src = 'https://cdn.jsdelivr.net/npm/hls.js@latest/dist/hls.min.js';
-document.head.appendChild(s);
+const _s = document.createElement('script');
+_s.src = 'https://cdn.jsdelivr.net/npm/hls.js@latest/dist/hls.min.js';
+document.head.appendChild(_s);
 
 // ── Theme ─────────────────────────────────────────────────────────────────────
 const root = document.documentElement;
 let theme = localStorage.getItem('theme') ||
-  (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
 function applyTheme(t) {
   theme = t;
   root.setAttribute('data-theme', t);
   localStorage.setItem('theme', t);
-  const icon  = document.getElementById('theme-icon');
-  const label = document.getElementById('theme-label');
-  if (t === 'dark')  { icon.textContent = '🌙'; label.textContent = 'Light'; }
-  else               { icon.textContent = '☀️'; label.textContent = 'Dark'; }
+  const dark = t === 'dark';
+  document.getElementById('theme-icon').textContent = dark ? '☀️' : '🌙';
+  document.getElementById('theme-label').textContent = dark ? 'Modo claro' : 'Modo oscuro';
+  document.getElementById('mob-theme-btn').textContent = dark ? '☀️' : '🌙';
 }
-
 function toggleTheme() { applyTheme(theme === 'dark' ? 'light' : 'dark'); }
 applyTheme(theme);
 
-// ── Sidebar (mobile) ──────────────────────────────────────────────────────────
+// ── Sidebar ───────────────────────────────────────────────────────────────────
 function toggleSidebar() {
-  const sb = document.getElementById('sidebar');
-  const ov = document.getElementById('overlay');
-  sb.classList.toggle('closed');
-  ov.classList.toggle('visible');
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('on');
 }
 function closeSidebar() {
-  document.getElementById('sidebar').classList.add('closed');
-  document.getElementById('overlay').classList.remove('visible');
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('on');
 }
-// Start closed on mobile
-if (window.innerWidth <= 700) document.getElementById('sidebar').classList.add('closed');
-window.addEventListener('resize', () => {
-  if (window.innerWidth > 700) {
-    document.getElementById('sidebar').classList.remove('closed');
-    document.getElementById('overlay').classList.remove('visible');
-  } else {
-    document.getElementById('sidebar').classList.add('closed');
-  }
-});
 
 // ── Tabs ──────────────────────────────────────────────────────────────────────
-const TAB_TITLES = { dashboard:'Dashboard', cameras:'Cámaras', setup:'Google Home Setup', streams:'Streams' };
+const TABS = { dashboard:'Dashboard Control', cameras:'Cámaras', setup:'Google Home Setup', streams:'Streams HLS' };
 let activeTab = 'dashboard';
 
 function showTab(tab) {
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-link').forEach(a => a.classList.remove('active'));
   document.getElementById('tab-' + tab).classList.add('active');
-  document.querySelectorAll('.nav-link')
-    [Object.keys(TAB_TITLES).indexOf(tab)]?.classList.add('active');
-  document.getElementById('topbar-title').textContent = TAB_TITLES[tab] || tab;
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('nav-' + tab)?.classList.add('active');
+  document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('bnav-' + tab)?.classList.add('active');
+  document.getElementById('page-title').textContent = TABS[tab] || tab;
+  document.getElementById('mob-title').textContent = TABS[tab] || tab;
   activeTab = tab;
-  if (window.innerWidth <= 700) closeSidebar();
+  if (window.innerWidth <= 720) closeSidebar();
   if (lastStatus) render(lastStatus);
+}
+
+// ── Filter ────────────────────────────────────────────────────────────────────
+let camFilter = 'all';
+function filterCams(f, btn) {
+  camFilter = f;
+  document.querySelectorAll('.sec-tab').forEach(t => t.classList.remove('on'));
+  btn.classList.add('on');
+  if (lastStatus) renderCamGrid('cam-grid', lastStatus.cameras);
 }
 
 // ── Status ────────────────────────────────────────────────────────────────────
 let lastStatus = null;
-let hls = null;
+let selectedCam = null;
+let featHls = null;
 
 async function fetchStatus() {
   try {
     const r = await fetch('/api/status');
     lastStatus = await r.json();
     render(lastStatus);
-    document.getElementById('topbar-meta').textContent =
-      'Actualizado ' + new Date().toLocaleTimeString('es');
+    document.getElementById('sb-time').textContent = 'Act. ' + new Date().toLocaleTimeString('es');
   } catch {
-    document.getElementById('topbar-meta').textContent = 'Error de conexión';
+    document.getElementById('sb-time').textContent = 'Error de conexión';
   }
 }
 
 function render(d) {
-  // Cards
-  document.getElementById('bridge-url').textContent = d.bridge.publicUrl || '(BRIDGE_PUBLIC_URL no configurado)';
-
   const g2ok = d.go2rtc.ok;
-  document.getElementById('go2rtc-status-wrap').innerHTML =
-    '<span class="pill ' + (g2ok ? 'pill-ok' : 'pill-err') + '">' +
-    (g2ok ? '✓ Conectado' : '✗ Sin conexión') + '</span>';
-  document.getElementById('go2rtc-sub').textContent =
-    g2ok ? d.go2rtc.streams.length + ' stream(s) registrado(s)' : 'Verificá que go2rtc esté corriendo';
-
+  document.getElementById('sb-g2-dot').className = 'sd ' + (g2ok ? 'ok' : 'err');
+  document.getElementById('sb-g2').textContent = g2ok ? 'conectado' : 'sin conexión';
   const online = d.cameras.filter(c => c.online).length;
-  document.getElementById('cam-count').textContent = d.cameras.length;
-  document.getElementById('cam-sub').textContent =
-    online + ' en línea · ' + (d.cameras.length - online) + ' offline';
+  document.getElementById('sb-cams').textContent = \`\${online}/\${d.cameras.length} cámaras online\`;
 
-  // URLs
-  fill('q-webhook', d.googleHome.webhookUrl);
-  fill('q-auth',    d.googleHome.authorizeUrl);
-  fill('q-token',   d.googleHome.tokenUrl);
+  document.getElementById('rp-g2').className = 'sv ' + (g2ok ? 'ok' : 'err');
+  document.getElementById('rp-g2').textContent = g2ok ? '● Conectado' : '● Sin conexión';
+  document.getElementById('rp-streams').textContent = d.go2rtc.streams.length + ' stream(s)';
+  document.getElementById('rp-cams-cnt').textContent = \`\${online} / \${d.cameras.length}\`;
+
   fill('s-webhook', d.googleHome.webhookUrl);
   fill('s-auth',    d.googleHome.authorizeUrl);
   fill('s-token',   d.googleHome.tokenUrl);
+  fill('rp-webhook', d.googleHome.webhookUrl);
+  fill('rp-auth',    d.googleHome.authorizeUrl);
+  fill('rp-token',   d.googleHome.tokenUrl);
 
-  renderCamGrid('cam-grid-overview', d.cameras);
-  renderCamGrid('cam-grid-full',     d.cameras);
+  renderCamGrid('cam-grid',   d.cameras);
+  renderCamGrid('cam-grid-2', d.cameras);
+  renderRpCams(d.cameras);
   renderStreamList(d.cameras);
 }
 
-function fill(id, val) {
-  const el = document.getElementById(id);
-  if (el) el.value = val || '';
+function fill(id, v) { const el = document.getElementById(id); if (el) el.value = v || ''; }
+
+// ── Camera grid ───────────────────────────────────────────────────────────────
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 
-// ── Camera cards ──────────────────────────────────────────────────────────────
+function filteredCams(cameras) {
+  if (camFilter === 'online')  return cameras.filter(c => c.online);
+  if (camFilter === 'offline') return cameras.filter(c => !c.online);
+  return cameras;
+}
+
 function camCardHtml(c) {
-  const online = c.online
-    ? '<span class="pill pill-ok" style="font-size:.7rem">● Online</span>'
-    : '<span class="pill pill-err" style="font-size:.7rem">● Offline</span>';
-  const streamPill = c.streamRegistered
-    ? '<span class="pill pill-ok" style="font-size:.68rem">stream ✓</span>'
-    : '<span class="pill pill-warn" style="font-size:.68rem">stream —</span>';
-  const detailsId = 'details-' + c.id;
-  const probeId   = 'probe-'   + c.id;
-  return \`
-<div class="cam-card">
-  <div class="cam-head">
+  const sel = selectedCam?.id === c.id ? ' sel' : '';
+  const badge = c.online
+    ? \`<div class="cam-badge"><span class="rec"></span>LIVE</div>\`
+    : \`<div class="cam-badge"><span class="dot-off"></span>OFFLINE</div>\`;
+  return \`<div class="cam-card\${sel}" onclick="selectCam('\${esc(c.id)}')">
+  <div class="cam-thumb">
+    \${badge}
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="\${c.online ? '#3B82F6' : '#475569'}" stroke-width="1.5"><path d="M15 10l4.553-2.069A1 1 0 0121 8.869v6.262a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/></svg>
+    <button class="cam-enlarge" onclick="event.stopPropagation();selectCam('\${esc(c.id)}')">▶ Ver</button>
+  </div>
+  <div class="cam-info">
     <div>
       <div class="cam-name">\${esc(c.name)}</div>
-      <div class="cam-ip">📍 \${esc(c.ip)}\${c.publicHost && c.publicHost !== c.ip ? ' → 🌐 ' + esc(c.publicHost) + ':' + c.rtspPort : ''}</div>
+      <div class="cam-ip">\${esc(c.ip)}</div>
     </div>
-    \${online}
-  </div>
-  <div class="cam-thumb">
-    <div class="cam-thumb-label">Vista previa</div>
-    <div class="play-btn" onclick="openStream('\${esc(c.id)}','\${esc(c.name)}','\${esc(c.hlsUrl)}')" title="Ver stream">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
-    </div>
-  </div>
-  <div class="cam-foot">
-    \${streamPill}
-    <div class="spacer"></div>
-    <button class="btn btn-ghost btn-sm" onclick="toggleDetails('\${esc(c.id)}')">🔧 Detalles</button>
-    <button class="btn btn-ghost btn-sm" onclick="openStream('\${esc(c.id)}','\${esc(c.name)}','\${esc(c.hlsUrl)}')">▶ Stream</button>
-  </div>
-  <div class="cam-details" id="\${detailsId}">
-    <div>
-      <div class="detail-label">IP local</div>
-      <div class="copy-row" style="margin-top:4px">
-        <input class="copy-input" id="ip-\${esc(c.id)}" value="\${esc(c.ip)}" readonly>
-        <button class="copy-btn" onclick="copyVal('ip-\${esc(c.id)}',this)">Copiar</button>
-      </div>
-    </div>
-    <div>
-      <div class="detail-label">URL RTSP (password parcialmente oculto)</div>
-      <div class="copy-row" style="margin-top:4px">
-        <input class="copy-input" id="rtsp-\${esc(c.id)}" value="\${esc(c.rtspUrl || '—')}" readonly>
-        <button class="copy-btn" onclick="copyVal('rtsp-\${esc(c.id)}',this)">Copiar</button>
-      </div>
-    </div>
-    <div>
-      <div class="detail-label">URL HLS</div>
-      <div class="copy-row" style="margin-top:4px">
-        <input class="copy-input" id="hls2-\${esc(c.id)}" value="\${esc(c.hlsUrl)}" readonly>
-        <button class="copy-btn" onclick="copyVal('hls2-\${esc(c.id)}',this)">Copiar</button>
-      </div>
-    </div>
-    <div id="\${probeId}"></div>
-    <button class="btn btn-primary btn-sm" style="align-self:flex-start" onclick="probeCamera('\${esc(c.id)}','\${probeId}',this)">
-      🔌 Probar conexión RTSP
-    </button>
+    <span class="cpill \${c.online ? 'p-ok' : 'p-err'}">\${c.online ? 'Online' : 'Offline'}</span>
   </div>
 </div>\`;
 }
@@ -1009,88 +711,132 @@ function camCardHtml(c) {
 function renderCamGrid(id, cameras) {
   const el = document.getElementById(id);
   if (!el) return;
-  el.innerHTML = cameras.length
-    ? cameras.map(camCardHtml).join('')
-    : '<div class="empty"><div class="empty-icon">📷</div>No hay cámaras vinculadas.<br>Vinculá tu cuenta de Lollipop desde Google Home.</div>';
+  const list = id === 'cam-grid' ? filteredCams(cameras) : cameras;
+  el.innerHTML = list.length
+    ? list.map(camCardHtml).join('')
+    : '<div style="padding:28px;text-align:center;color:var(--muted);font-size:.82rem;background:var(--bg2);border-radius:12px;border:1px dashed var(--border)">📷<br><br>No hay cámaras vinculadas.<br>Vinculá tu cuenta desde Google Home.</div>';
 }
 
+// ── Select camera ─────────────────────────────────────────────────────────────
+function selectCam(id) {
+  if (!lastStatus) return;
+  selectedCam = lastStatus.cameras.find(c => c.id === id);
+  renderCamGrid('cam-grid',   lastStatus.cameras);
+  renderCamGrid('cam-grid-2', lastStatus.cameras);
+  if (!selectedCam) return;
+
+  document.getElementById('feat-title').textContent =
+    selectedCam.name + (selectedCam.online ? ' — En vivo' : ' — Offline');
+  document.getElementById('feat-probe-out').innerHTML = '';
+
+  const fv = document.getElementById('feat-video');
+  if (featHls) { featHls.destroy(); featHls = null; }
+
+  if (selectedCam.online && selectedCam.hlsUrl) {
+    const video = document.createElement('video');
+    video.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block';
+    video.controls = true; video.autoplay = true; video.muted = true; video.playsInline = true;
+    fv.innerHTML = '';
+    fv.appendChild(video);
+    const badge = document.createElement('div');
+    badge.className = 'feat-badge';
+    badge.innerHTML = '<span class="rec"></span>' + esc(selectedCam.name);
+    fv.appendChild(badge);
+    if (typeof Hls !== 'undefined' && Hls.isSupported()) {
+      featHls = new Hls();
+      featHls.loadSource(selectedCam.hlsUrl);
+      featHls.attachMedia(video);
+      featHls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      video.src = selectedCam.hlsUrl; video.play().catch(() => {});
+    }
+  } else {
+    fv.innerHTML = \`<div style="color:#475569;font-size:.8rem;text-align:center"><div style="font-size:2rem;margin-bottom:6px">📷</div>\${selectedCam.online ? 'Stream no disponible' : 'Cámara offline'}</div>\`;
+  }
+
+  if (activeTab === 'cameras') showCamDetails(selectedCam);
+}
+
+// ── Camera details (tab Cámaras) ──────────────────────────────────────────────
+function showCamDetails(c) {
+  const wrap = document.getElementById('cam-details-wrap');
+  if (!wrap) return;
+  wrap.innerHTML = \`<div class="details-card">
+  <div style="font-weight:700;margin-bottom:11px;font-size:.86rem">🔧 \${esc(c.name)}</div>
+  <div class="dlabel">IP local</div>
+  <div class="cr" style="margin-bottom:8px"><input class="ci" id="d-ip" value="\${esc(c.ip)}" readonly><button class="cb" onclick="copyInput('d-ip',this)">Copiar</button></div>
+  <div class="dlabel">RTSP URL</div>
+  <div class="cr" style="margin-bottom:8px"><input class="ci" id="d-rtsp" value="\${esc(c.rtspUrl || '—')}" readonly><button class="cb" onclick="copyInput('d-rtsp',this)">Copiar</button></div>
+  <div class="dlabel">HLS URL</div>
+  <div class="cr" style="margin-bottom:10px"><input class="ci" id="d-hls" value="\${esc(c.hlsUrl)}" readonly><button class="cb" onclick="copyInput('d-hls',this)">Copiar</button></div>
+  <div id="d-probe-\${esc(c.id)}"></div>
+  <button class="btn btn-primary btn-sm" onclick="probeCamera('\${esc(c.id)}','d-probe-\${esc(c.id)}',this)">🔌 Probar RTSP</button>
+</div>\`;
+}
+
+// ── Right panel camera list ───────────────────────────────────────────────────
+function renderRpCams(cameras) {
+  const el = document.getElementById('rp-cam-list');
+  if (!el) return;
+  el.innerHTML = cameras.length
+    ? cameras.map(c => \`<div class="sr"><span class="sn">\${esc(c.name)}</span><span class="sv \${c.online ? 'ok' : 'off'}">\${c.online ? '● Online' : '● Offline'}</span></div>\`).join('')
+    : '<div style="color:var(--muted);font-size:.75rem;padding:4px 0">No hay cámaras vinculadas.</div>';
+}
+
+// ── Stream list ───────────────────────────────────────────────────────────────
 function renderStreamList(cameras) {
   const el = document.getElementById('stream-list');
   if (!el) return;
   el.innerHTML = cameras.length
-    ? cameras.map(c => \`
-<div class="stream-item">
-  <div class="stream-name">\${esc(c.name)} \${c.online ? '<span class="pill pill-ok" style="font-size:.7rem">Online</span>' : '<span class="pill pill-err" style="font-size:.7rem">Offline</span>'}</div>
-  <div class="copy-row">
-    <input class="copy-input" id="hls-\${c.id}" value="\${esc(c.hlsUrl)}" readonly>
-    <button class="copy-btn" onclick="copyVal('hls-\${c.id}',this)">Copiar</button>
-    <button class="btn btn-primary btn-sm" onclick="openStream('\${esc(c.id)}','\${esc(c.name)}','\${esc(c.hlsUrl)}')">▶ Play</button>
-  </div>
+    ? cameras.map(c => \`<div class="stream-card">
+  <div style="font-weight:600;margin-bottom:8px;font-size:.84rem;display:flex;align-items:center;gap:7px">\${esc(c.name)}<span class="cpill \${c.online ? 'p-ok' : 'p-err'}">\${c.online ? 'Online' : 'Offline'}</span></div>
+  <div class="dlabel">HLS URL</div>
+  <div class="cr"><input class="ci" id="hls-\${esc(c.id)}" value="\${esc(c.hlsUrl)}" readonly><button class="cb" onclick="copyInput('hls-\${esc(c.id)}',this)">Copiar</button></div>
 </div>\`).join('')
-    : '<div class="empty"><div class="empty-icon">📡</div>No hay streams todavía.</div>';
+    : '<div style="color:var(--muted);font-size:.82rem;padding:20px;text-align:center">No hay streams todavía.</div>';
 }
 
-// ── Video modal ───────────────────────────────────────────────────────────────
-function openStream(id, name, url) {
-  document.getElementById('modal-title').textContent = name;
-  document.getElementById('modal-url').value = url;
-  document.getElementById('video-modal').classList.add('open');
-  const video = document.getElementById('modal-video');
-  if (hls) { hls.destroy(); hls = null; }
-  if (typeof Hls !== 'undefined' && Hls.isSupported()) {
-    hls = new Hls({ enableWorker: true });
-    hls.loadSource(url);
-    hls.attachMedia(video);
-    hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
-    hls.on(Hls.Events.ERROR, (_, data) => {
-      if (data.fatal) {
-        video.parentElement.insertAdjacentHTML('afterend',
-          '<p style="color:var(--red);font-size:.82rem;margin-top:8px">Error al cargar el stream. Verificá que go2rtc tenga acceso a la cámara y que el port forwarding esté configurado.</p>');
-      }
-    });
-  } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-    video.src = url;
-    video.play().catch(() => {});
-  } else {
-    video.outerHTML = '<div style="aspect-ratio:16/9;background:#000;display:flex;align-items:center;justify-content:center;color:#666;font-size:.85rem;border-radius:8px">Tu navegador no soporta HLS. Probá con Safari.</div>';
+// ── Probe featured ────────────────────────────────────────────────────────────
+async function probeFeat() {
+  if (!selectedCam) { alert('Seleccioná una cámara primero'); return; }
+  const btn = document.getElementById('probe-feat-btn');
+  const out = document.getElementById('feat-probe-out');
+  btn.disabled = true; btn.querySelector('.ctrl-icon').textContent = '⏳';
+  out.innerHTML = '';
+  try {
+    const r = await fetch('/api/probe/' + selectedCam.id, { method: 'POST' });
+    const data = await r.json();
+    out.innerHTML = \`<div class="probe-out \${data.ok ? 'ok' : 'err'}" style="display:block">\${data.ok ? '✓ ' + data.message : '✗ ' + data.error}</div>\`;
+  } catch (e) {
+    out.innerHTML = \`<div class="probe-out err" style="display:block">✗ Error: \${e}</div>\`;
+  } finally {
+    btn.disabled = false; btn.querySelector('.ctrl-icon').textContent = '🔌';
   }
 }
 
-function closeModal() {
-  document.getElementById('video-modal').classList.remove('open');
-  if (hls) { hls.destroy(); hls = null; }
-  const v = document.getElementById('modal-video');
-  v.pause(); v.src = '';
+// ── Copy featured HLS ─────────────────────────────────────────────────────────
+function copyFeatHls() {
+  if (!selectedCam?.hlsUrl) { alert('Seleccioná una cámara primero'); return; }
+  navigator.clipboard.writeText(selectedCam.hlsUrl).catch(() => {});
 }
 
-// ── Details panel ─────────────────────────────────────────────────────────────
-function toggleDetails(cameraId) {
-  const el = document.getElementById('details-' + cameraId);
-  el?.classList.toggle('open');
-}
-
-// ── Probe RTSP connection ──────────────────────────────────────────────────────
+// ── Probe camera (details panel) ──────────────────────────────────────────────
 async function probeCamera(cameraId, probeId, btn) {
   const resultEl = document.getElementById(probeId);
-  btn.disabled = true;
-  btn.textContent = '⏳ Probando (3s)…';
-  if (resultEl) { resultEl.className = 'probe-result'; resultEl.textContent = ''; }
-
+  btn.disabled = true; btn.textContent = '⏳ Probando…';
+  if (resultEl) { resultEl.className = 'probe-out'; resultEl.style.display = 'none'; resultEl.textContent = ''; }
   try {
     const r = await fetch('/api/probe/' + cameraId, { method: 'POST' });
     const data = await r.json();
     if (resultEl) {
-      resultEl.className = 'probe-result ' + (data.ok ? 'ok' : 'err');
+      resultEl.className = 'probe-out ' + (data.ok ? 'ok' : 'err');
+      resultEl.style.display = 'block';
       resultEl.textContent = data.ok ? '✓ ' + data.message : '✗ ' + data.error;
     }
   } catch (e) {
-    if (resultEl) {
-      resultEl.className = 'probe-result err';
-      resultEl.textContent = '✗ Error de red: ' + e;
-    }
+    if (resultEl) { resultEl.className = 'probe-out err'; resultEl.style.display = 'block'; resultEl.textContent = '✗ ' + e; }
   } finally {
-    btn.disabled = false;
-    btn.textContent = '🔌 Probar conexión RTSP';
+    btn.disabled = false; btn.textContent = '🔌 Probar RTSP';
   }
 }
 
@@ -1101,44 +847,25 @@ async function discoverCameras() {
   try {
     const r = await fetch('/api/discover', { method: 'POST' });
     const data = await r.json();
-    if (data.ok) {
-      await fetchStatus();
-      if (btn) btn.textContent = '✓ Actualizado';
-    } else {
-      alert(data.error || 'Error al redescubrir cámaras');
-      if (btn) btn.textContent = '🔍 Redescubrir';
-    }
-  } catch {
-    if (btn) btn.textContent = '🔍 Redescubrir';
-  } finally {
-    if (btn) { btn.disabled = false; setTimeout(() => { if(btn) btn.textContent = '🔍 Redescubrir'; }, 3000); }
-  }
+    if (data.ok) { await fetchStatus(); if (btn) btn.textContent = '✓ Actualizado'; }
+    else { alert(data.error || 'Error al redescubrir'); if (btn) btn.textContent = '🔍 Redescubrir'; }
+  } catch { if (btn) btn.textContent = '🔍 Redescubrir'; }
+  finally { if (btn) { btn.disabled = false; setTimeout(() => { if(btn) btn.textContent = '🔍 Redescubrir'; }, 3000); } }
 }
 
 // ── Clipboard ─────────────────────────────────────────────────────────────────
-function copyVal(inputId, btn) {
-  const val = document.getElementById(inputId)?.value;
+function copyInput(id, btn) {
+  const val = document.getElementById(id)?.value;
   if (!val) return;
   navigator.clipboard.writeText(val).then(() => {
-    const orig = btn.textContent;
-    btn.textContent = '✓ Copiado';
-    btn.classList.add('copied');
-    setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+    const o = btn.textContent; btn.textContent = '✓'; btn.classList.add('cp');
+    setTimeout(() => { btn.textContent = o; btn.classList.remove('cp'); }, 2000);
   });
-}
-
-function esc(s) {
-  return String(s)
-    .replace(/&/g,'&amp;').replace(/"/g,'&quot;')
-    .replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 
 // ── Init ──────────────────────────────────────────────────────────────────────
 fetchStatus();
 setInterval(fetchStatus, 10_000);
-document.getElementById('video-modal').addEventListener('click', e => {
-  if (e.target === e.currentTarget) closeModal();
-});
 </script>
 </body>
 </html>`;
